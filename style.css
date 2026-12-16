@@ -721,3 +721,6 @@ textarea:focus {
   text-align: center;
 }
 
+.dark .vehicle-card .muted {
+  color: #334155;
+}
