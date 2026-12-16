@@ -320,6 +320,7 @@ h3 {
 
 .vehicle-card {
   background: var(--white);
+  color: var(--ink);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   overflow: hidden;
