@@ -140,6 +140,11 @@ svg {
   gap: 2.5rem;
   align-items: center;
 }
+.hero-grid > *,
+.builder > *,
+.grid-3 > * {
+  min-width: 0;
+}
 
 .eyebrow {
   color: var(--cyan);
@@ -381,6 +386,7 @@ input,
 select,
 textarea {
   width: 100%;
+  max-width: 100%;
   min-height: 44px;
   border: 1px solid #b7c2d2;
   border-radius: 0.75rem;
@@ -421,6 +427,10 @@ textarea:focus {
   color: #073b52;
 }
 
+.notice[hidden] {
+  display: none;
+}
+
 .notice.success {
   background: #e9f8ef;
   border-color: #b7e5c9;
@@ -440,6 +450,22 @@ textarea:focus {
   border-radius: var(--radius);
   overflow: hidden;
   box-shadow: 0 12px 30px rgba(13, 27, 42, 0.06);
+}
+
+.compare-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius);
+}
+
+.compare-scroll:focus-visible {
+  outline: 3px solid var(--cyan-dark);
+}
+
+.compare-hint {
+  display: none;
+  color: #334155;
+  font-weight: 700;
 }
 
 .compare-table th,
@@ -652,6 +678,9 @@ textarea:focus {
   .section {
     padding: 46px 0;
   }
+  .hero {
+    background: linear-gradient(135deg, #0d1b2a 0%, #12263b 100%);
+  }
 
   .grid-3,
   .grid-4,
@@ -665,10 +694,19 @@ textarea:focus {
     flex-direction: column;
   }
 
-  .compare-table {
+  .compare-hint {
     display: block;
-    overflow-x: auto;
-    white-space: nowrap;
+  }
+  .compare-table {
+    min-width: 650px;
+  }
+  .booking-step input[type="date"] {
+    min-width: 0;
+    max-width: 100%;
+  }
+  #contactForm .btn[type="submit"] {
+    position: static;
+    margin-top: 0.9rem;
   }
 }
 
@@ -681,3 +719,4 @@ textarea:focus {
   font-weight: 700;
   text-align: center;
 }
+

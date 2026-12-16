@@ -23,8 +23,8 @@
     <div class="container">
       <div class="section-header">
         <p class="eyebrow">Booking system</p>
-        <h1>Book a test drive in three steps.</h1>
-        <p>The form is split into small sections so users do not feel overloaded. It uses HTML validation and a clear confirmation message.</p>
+        <h1>Try booking a test drive in three steps.</h1>
+        <p>This demo lets you try the three-step form. It checks your entries and shows a request preview, but it does not reserve an appointment or send your details.</p>
       </div>
       <form class="form-shell" id="bookingForm" aria-label="Book a test drive">
         <ol class="stepper" aria-label="Booking steps">
@@ -47,7 +47,8 @@
           <div class="grid-3">
             <div class="form-group">
               <label for="bookingDate">Date</label>
-              <input id="bookingDate" type="date" required>
+              <input id="bookingDate" type="date" required aria-describedby="bookingDateError">
+              <p class="error-text" id="bookingDateError" aria-live="polite"></p>
             </div>
             <div class="form-group">
               <label for="bookingTime">Time</label>
@@ -66,11 +67,10 @@
           <div class="grid-3">
             <div class="form-group"><label for="customerName">Full name</label><input id="customerName" type="text" required autocomplete="name"></div>
             <div class="form-group"><label for="customerEmail">Email address</label><input id="customerEmail" type="email" required autocomplete="email"></div>
-            <div class="form-group"><label for="customerPhone">Phone number</label><input id="customerPhone" type="tel" required autocomplete="tel"></div>
+            <div class="form-group"><label for="customerPhone">Phone number</label><input id="customerPhone" type="tel" required autocomplete="tel" inputmode="tel" aria-describedby="bookingPhoneError"><p class="error-text" id="bookingPhoneError" aria-live="polite"></p></div>
           </div>
           <div class="form-group"><label for="customerNotes">Notes, access needs or questions</label><textarea id="customerNotes" placeholder="Optional"></textarea></div>
           <div class="actions"><button class="btn btn-light" type="button" data-back>Back</button><button class="btn btn-primary" type="submit">Confirm booking</button></div>
-          /<div class="action"><button class="btn btm-dark" type="button" data-back>Back</button>>button class="btn btn-primary" type="sumbit">Confirm Test Drive</button></div>
         </section>
       </form>
       <p class="notice success" id="bookingConfirmation" hidden aria-live="polite"></p>
@@ -82,3 +82,4 @@
 <script src="app.js"></script>
 </body>
 </html>
+

@@ -101,7 +101,7 @@ function vehicleCard(vehicle, showCompare = true) {
           <span class="badge">From ${money(vehicle.price)}</span>
         </div>
         <div class="actions">
-          <a class="btn btn-dark" href="configurator.html">Configure ${vehicle.name}</a>
+          <a class="btn btn-dark" href="configurator.html?car=${vehicle.id}">Configure ${vehicle.name}</a>
           ${compareButton}
         </div>
       </div>
@@ -158,8 +158,10 @@ function setupVehiclePage() {
 
 // Stores selected compare vehicles in local storage
 function setupCompareButtons() {
+  const notice = byId("compareNotice");
   document.querySelectorAll("[data-compare]").forEach(button => {
     button.addEventListener("click", () => {
+      if (notice) notice.hidden = true;
       const id = button.dataset.compare;
       const current = selectedIds();
 
@@ -170,7 +172,11 @@ function setupCompareButtons() {
       }
 
       if (current.length >= 3) {
-        alert("You can compare up to three vehicles at a time.");
+        if (notice) {
+          notice.textContent = "You can compare up to 3 vehicles. Remove one before adding another.";
+          notice.hidden = false;
+          notice.scrollIntoView({ behavior: "instant", block: "center" });
+        }
         return;
       }
 
@@ -209,6 +215,8 @@ function setupComparePage() {
     ];
 
     holder.innerHTML = `
+      <p class="compare-hint">On a phone, swipe sideways to see all vehicles.</p>
+      <div class="compare-scroll" role="region" aria-label="Vehicle comparison, scroll sideways to view all columns" tabindex="0">
       <table class="compare-table">
         <thead>
           <tr>
@@ -219,7 +227,7 @@ function setupComparePage() {
         <tbody>
           ${rows.map(row => `<tr><td><strong>${row[0]}</strong></td>${row.slice(1).map(cell => `<td>${cell}</td>`).join("")}</tr>`).join("")}
         </tbody>
-      </table>`;
+      </table></div>`;
 
     document.querySelectorAll("[data-remove]").forEach(button => {
       button.addEventListener("click", () => {
@@ -297,10 +305,20 @@ function setupFinanceCalculator() {
 
   const calculate = () => {
     const vehicle = vehicles.find(item => item.id === vehicleSelect.value) || vehicles[0];
+    if (deposit.value.trim() === "") {
+      error.textContent = "Enter a deposit. Use 0 if you do not want to pay a deposit.";
+      result.innerHTML = "";
+      return;
+    }
     const depositValue = Number(deposit.value);
     const months = Number(term.value);
 
-    if (depositValue < 0 || depositValue >= vehicle.price) {
+    if (depositValue < 0) {
+      error.textContent = "Deposit cannot be negative.";
+      result.innerHTML = "";
+      return;
+    }
+    if (depositValue >= vehicle.price) {
       error.textContent = "Enter a deposit lower than the vehicle price.";
       result.innerHTML = "";
       return;
@@ -336,7 +354,33 @@ function setupBookingForm() {
   const stepLabels = Array.from(document.querySelectorAll(".stepper li"));
   const vehicleSelect = byId("bookingVehicle");
   const confirmation = byId("bookingConfirmation");
+  const dateInput = byId("bookingDate");
+  const phoneInput = byId("customerPhone");
+  const dateError = byId("bookingDateError");
+  const phoneError = byId("bookingPhoneError");
   let step = 0;
+
+  const localToday = () => {
+    const now = new Date();
+    return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+  };
+  const checkDate = () => {
+    dateInput.min = localToday();
+    const invalid = dateInput.value && dateInput.value < dateInput.min;
+    dateInput.setCustomValidity(invalid ? "Choose today or a future date." : "");
+    dateError.textContent = invalid ? "Choose today or a future date." : "";
+    return !invalid;
+  };
+  const checkPhone = () => {
+    const digits = phoneInput.value.replace(/\D/g, "");
+    const invalid = phoneInput.value && (!/^\+?[0-9 ]+$/.test(phoneInput.value) || digits.length < 10 || digits.length > 15);
+    phoneInput.setCustomValidity(invalid ? "Enter a phone number with 10 to 15 digits (numbers, spaces and optional +)." : "");
+    phoneError.textContent = invalid ? "Enter a phone number with 10 to 15 digits (numbers, spaces and optional +)." : "";
+    return !invalid;
+  };
+  dateInput.min = localToday();
+  dateInput.addEventListener("input", checkDate);
+  phoneInput.addEventListener("input", checkPhone);
 
   vehicleSelect.innerHTML = "";
   vehicles.forEach(vehicle => vehicleSelect.insertAdjacentHTML("beforeend", `<option value="${vehicle.id}">${vehicle.name}</option>`));
@@ -348,14 +392,17 @@ function setupBookingForm() {
   };
 
   const validStep = () => {
+    if (step === 1) checkDate();
+    if (step === 2) checkPhone();
     const visibleInputs = Array.from(steps[step].querySelectorAll("input, select"));
-    return visibleInputs.every(input => input.checkValidity());
+    const invalid = visibleInputs.find(input => !input.checkValidity());
+    if (invalid) invalid.reportValidity();
+    return !invalid;
   };
 
   document.querySelectorAll("[data-next]").forEach(button => {
     button.addEventListener("click", () => {
       if (!validStep()) {
-        form.reportValidity();
         return;
       }
       showStep(Math.min(step + 1, steps.length - 1));
@@ -368,6 +415,8 @@ function setupBookingForm() {
 
   form.addEventListener("submit", event => {
     event.preventDefault();
+    checkDate();
+    checkPhone();
     if (!form.checkValidity()) {
       form.reportValidity();
       return;
@@ -379,8 +428,10 @@ function setupBookingForm() {
     const name = byId("customerName").value.trim();
 
     confirmation.hidden = false;
-    confirmation.innerHTML = `<strong>Booking confirmed.</strong> ${name}, your ${vehicle.name} test drive is booked for ${date} at ${time}. A confirmation message would be sent to your email.`;
+    confirmation.textContent = `Test drive request preview: ${name}, ${vehicle.name} on ${date} at ${time}. This demo has not sent or saved a booking.`;
     form.reset();
+    dateError.textContent = "";
+    phoneError.textContent = "";
     showStep(0);
   });
 
@@ -400,7 +451,7 @@ function setupContactForm() {
       return;
     }
     result.hidden = false;
-    result.textContent = "Thank you. Your enquiry has been recorded for the DriveSpace team.";
+    result.textContent = "Demo enquiry complete. Your message was not sent or saved.";
     form.reset();
   });
 }
@@ -415,3 +466,4 @@ document.addEventListener("DOMContentLoaded", () => {
   setupBookingForm();
   setupContactForm();
 });
+

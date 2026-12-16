@@ -24,7 +24,7 @@
       <div class="section-header">
         <p class="eyebrow">Contact DriveSpace</p>
         <h1>Ask a question before visiting.</h1>
-        <p>This page gives users another route to make contact if they are not ready to book a test drive.</p>
+        <p>Try the enquiry form to see how it works. This demo does not send or save your message.</p>
       </div>
       <div class="builder">
         <form class="form-shell" id="contactForm" aria-label="Contact form">
@@ -34,13 +34,13 @@
           <div class="form-group"><label for="contactTopic">Topic</label><select id="contactTopic"><option>Vehicle information</option><option>Finance question</option><option>Accessibility support</option><option>Test drive question</option></select></div>
           <div class="form-group"><label for="contactMessage">Message</label><textarea id="contactMessage" required></textarea></div>
           <button class="btn btn-primary" type="submit">Send enquiry</button>
+          <p class="notice success" id="contactResult" hidden aria-live="polite"></p>
         </form>
         <aside class="card">
           <h2>Showroom details</h2>
           <p><strong>Address:</strong> DriveSpace, Manchester Innovation Park</p>
           <p><strong>Email:</strong> enquiries@drivespace.example</p>
           <p><strong>Opening times:</strong> Monday to Saturday, 9:00 to 18:00</p>
-          <p class="notice success" id="contactResult" hidden></p>
         </aside>
       </div>
     </div>
