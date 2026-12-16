@@ -724,3 +724,12 @@ textarea:focus {
 .dark .vehicle-card .muted {
   color: #334155;
 }
+.logo-link,
+.nav-toggle,
+.footer-grid a {
+  min-height: 44px;
+}
+.footer-grid a {
+  display: inline-flex;
+  align-items: center;
+}
